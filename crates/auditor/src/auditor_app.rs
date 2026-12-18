@@ -174,28 +174,34 @@ impl AuditorApp {
                 .to_namespace_info(existing_info)
                 .with_context(|| format!("Configuration error for namespace {}", ns_config.name))?;
 
-            if existing_info.is_none() {
-                info!(namespace = ?namespace_info, "Adding new namespace to repository");
-                namespace_repository
-                    .add_namespace(namespace_info.clone())
-                    .await
-                    .with_context(|| format!("Failed to add namespace {}", ns_config.name))?;
-            } else if changed {
-                info!(
-                    namespace = ns_config.name,
-                    old_status = ?existing_info.unwrap().status,
-                    new_status = ?namespace_info.status,
-                    "Updating namespace status in repository"
-                );
-                namespace_repository
-                    .update_namespace(namespace_info.clone())
-                    .await
-                    .with_context(|| format!("Failed to update namespace {}", ns_config.name))?;
-            } else {
-                info!(
-                    namespace = ns_config.name,
-                    "Using existing namespace from repository (no changes)"
-                );
+            match existing_info {
+                None => {
+                    info!(namespace = ?namespace_info, "Adding new namespace to repository");
+                    namespace_repository
+                        .add_namespace(namespace_info.clone())
+                        .await
+                        .with_context(|| format!("Failed to add namespace {}", ns_config.name))?;
+                }
+                Some(existing) if changed => {
+                    info!(
+                        namespace = ns_config.name,
+                        old_status = ?existing.status,
+                        new_status = ?namespace_info.status,
+                        "Updating namespace status in repository"
+                    );
+                    namespace_repository
+                        .update_namespace(namespace_info.clone())
+                        .await
+                        .with_context(|| {
+                            format!("Failed to update namespace {}", ns_config.name)
+                        })?;
+                }
+                Some(_) => {
+                    info!(
+                        namespace = ns_config.name,
+                        "Using existing namespace from repository (no changes)"
+                    );
+                }
             }
         }
 

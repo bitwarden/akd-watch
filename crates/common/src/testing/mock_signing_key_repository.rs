@@ -175,10 +175,10 @@ impl VerifyingKeyRepository for MockVerifyingKeyRepository {
         }
 
         for keys in keys.read().unwrap().iter() {
-            if let Ok(verifying_key) = keys.verifying_key() {
-                if verifying_key.key_id == key_id {
-                    return Ok(Some(verifying_key));
-                }
+            if let Ok(verifying_key) = keys.verifying_key()
+                && verifying_key.key_id == key_id
+            {
+                return Ok(Some(verifying_key));
             }
         }
 
