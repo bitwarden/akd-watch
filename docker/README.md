@@ -34,7 +34,7 @@ A docker compose file is also provided to run the auditor and web services at th
 
 All images are built with security in mind:
 
-- **Alpine build base**: Uses `rust:1.88.0-alpine3.20` for smaller, more secure build environment
+- **Alpine build base**: Uses `rust:1.88.0-alpine3.22` for smaller, more secure build environment
 - **Distroless runtime**: Uses `gcr.io/distroless/cc-debian12:nonroot` for minimal attack surface
 - **Rootless**: Runs as non-root user (uid/gid 65532)
 - **No new privileges**: Security option prevents privilege escalation
